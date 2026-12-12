@@ -1,6 +1,12 @@
 import AppAlert, { type AlertVariant } from "@/components/app-alert";
 import { createReceipt, type NewReceiptItem } from "@/database/receipts";
 import { useAppTheme } from "@/theme/theme-provider";
+import {
+    formatPrice,
+    parseNumber,
+    toDatabaseDate,
+    toDisplayDate,
+} from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, {
     type DateTimePickerEvent,
@@ -34,22 +40,6 @@ const createEmptyItem = (): ReceiptItemForm => ({
     unit: "kom",
     price: "",
 });
-
-const parseNumber = (value: string) => Number(value.replace(",", "."));
-
-const formatPrice = (value: number) =>
-    value.toLocaleString("sr-RS", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-
-const formatDisplayDate = (date: Date) =>
-    `${String(date.getDate()).padStart(2, "0")}.${String(
-        date.getMonth() + 1,
-    ).padStart(2, "0")}.${date.getFullYear()}.`;
-
-const formatDatabaseDate = (date: Date) =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export default function CreateReceiptScreen() {
     const router = useRouter();
@@ -165,7 +155,7 @@ export default function CreateReceiptScreen() {
             await createReceipt(
                 db,
                 store,
-                formatDatabaseDate(date),
+                toDatabaseDate(date),
                 note,
                 preparedItems,
             );
@@ -239,7 +229,7 @@ export default function CreateReceiptScreen() {
                         className="mt-2 min-h-12 flex-row items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
                     >
                         <Text className="text-base text-gray-900 dark:text-gray-100">
-                            {formatDisplayDate(date)}
+                            {toDisplayDate(date)}
                         </Text>
                         <Ionicons
                             name="calendar-outline"

@@ -1,6 +1,7 @@
 import AppAlert, { type AlertVariant } from "@/components/app-alert";
 import { createPlan, type NewShoppingPlanItem } from "@/database/plans";
 import { useAppTheme } from "@/theme/theme-provider";
+import { parseNumber, toDatabaseDate, toDisplayDate } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, {
     type DateTimePickerEvent,
@@ -32,19 +33,6 @@ const createEmptyItem = (): PlanItemForm => ({
     quantity: "1",
     unit: "kom",
 });
-
-const parseNumber = (value: string) => Number(value.replace(",", "."));
-
-const formatDisplayDate = (date: Date) =>
-    `${String(date.getDate()).padStart(2, "0")}.${String(
-        date.getMonth() + 1,
-    ).padStart(2, "0")}.${date.getFullYear()}.`;
-
-const formatDatabaseDate = (date: Date) =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
-        2,
-        "0",
-    )}-${String(date.getDate()).padStart(2, "0")}`;
 
 export default function CreatePlanScreen() {
     const router = useRouter();
@@ -144,7 +132,7 @@ export default function CreatePlanScreen() {
         try {
             setSaving(true);
 
-            await createPlan(db, name, formatDatabaseDate(date), preparedItems);
+            await createPlan(db, name, toDatabaseDate(date), preparedItems);
 
             setAlert({
                 title: "Plan je sačuvan!",
@@ -214,7 +202,7 @@ export default function CreatePlanScreen() {
                         className="mt-2 min-h-12 flex-row items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
                     >
                         <Text className="text-base text-gray-900 dark:text-gray-100">
-                            {formatDisplayDate(date)}
+                            {toDisplayDate(date)}
                         </Text>
                         <Ionicons
                             name="calendar-outline"

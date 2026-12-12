@@ -1,3 +1,4 @@
+import { formatPrice } from "@/utils/format";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -38,13 +39,6 @@ const emptyForm: ItemForm = {
     unit: "kom",
     unit_price: "",
 };
-
-function formatPrice(value: number) {
-    return value.toLocaleString("sr-RS", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-}
 
 export default function ReceiptDetailsScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();

@@ -1,3 +1,5 @@
+import { MONTHS, SHORT_MONTHS } from "@/constants/months";
+import { formatDate, formatPrice, parseReceiptDate } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
@@ -25,83 +27,6 @@ type HomeStatistics = {
     plans: number;
     receipts: number;
 };
-
-function parseReceiptDate(value: string): Date | null {
-    if (!value) return null;
-
-    // YYYY-MM-DD
-    const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-
-    if (isoMatch) {
-        return new Date(
-            Number(isoMatch[1]),
-            Number(isoMatch[2]) - 1,
-            Number(isoMatch[3]),
-        );
-    }
-
-    // DD.MM.YYYY ili DD/MM/YYYY
-    const localMatch = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
-
-    if (localMatch) {
-        return new Date(
-            Number(localMatch[3]),
-            Number(localMatch[2]) - 1,
-            Number(localMatch[1]),
-        );
-    }
-
-    return null;
-}
-
-function formatDate(value: string) {
-    const date = parseReceiptDate(value);
-
-    if (!date) return value;
-
-    return date.toLocaleDateString("sr-RS", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-    });
-}
-
-function formatPrice(value: number) {
-    return value.toLocaleString("sr-RS", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-}
-
-const MONTHS = [
-    "Januar",
-    "Februar",
-    "Mart",
-    "April",
-    "Maj",
-    "Jun",
-    "Jul",
-    "Avgust",
-    "Septembar",
-    "Oktobar",
-    "Novembar",
-    "Decembar",
-];
-
-const SHORT_MONTHS = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "Maj",
-    "Jun",
-    "Jul",
-    "Avg",
-    "Sep",
-    "Okt",
-    "Nov",
-    "Dec",
-];
 
 export default function HomeScreen() {
     const router = useRouter();

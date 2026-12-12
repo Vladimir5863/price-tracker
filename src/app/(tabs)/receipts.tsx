@@ -1,4 +1,5 @@
 import { FilterOption } from "@/components/filter-option";
+import { formatPrice } from "@/utils/format";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -21,13 +22,6 @@ type AlertState = {
     secondaryText?: string;
     onConfirm?: () => void;
 };
-
-function formatPrice(value: number) {
-    return value.toLocaleString("sr-RS", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-}
 
 export default function ReceiptsScreen() {
     const router = useRouter();

@@ -1,4 +1,5 @@
 import { FilterOption } from "@/components/filter-option";
+import { formatDate } from "@/utils/format";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -21,12 +22,6 @@ type AlertState = {
     secondaryText?: string;
     onConfirm?: () => void;
 };
-
-function formatDate(value: string) {
-    const [year, month, day] = value.split("-");
-    if (!year || !month || !day) return value;
-    return `${day}.${month}.${year}.`;
-}
 
 export default function PlansScreen() {
     const router = useRouter();
