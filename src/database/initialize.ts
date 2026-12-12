@@ -92,4 +92,10 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
             ADD COLUMN is_paid INTEGER NOT NULL DEFAULT 0;
         `);
     }
+    await db.execAsync(`
+        UPDATE receipts
+        SET receipt_date = substr(receipt_date, 9, 4) || '-' ||
+            substr(receipt_date, 5, 2) || '-' || substr(receipt_date, 1, 2)
+        WHERE receipt_date LIKE '__. __. ____.';
+    `);
 }

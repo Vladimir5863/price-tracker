@@ -1,3 +1,17 @@
+import { FilterChip } from "@/components/filter-chip";
+import { getPlans, type ShoppingPlan } from "@/database/plans";
+import { getReceipts, type Receipt } from "@/database/receipts";
+import {
+    exportAllData,
+    exportPlan,
+    exportReceipt,
+    importAllData,
+    importPlan,
+    importReceipt,
+    parseTransferFile,
+    type TransferExport,
+} from "@/database/transfer";
+import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
@@ -16,53 +30,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { getPlans, type ShoppingPlan } from "@/database/plans";
-import { getReceipts, type Receipt } from "@/database/receipts";
-import {
-    exportAllData,
-    exportPlan,
-    exportReceipt,
-    importAllData,
-    importPlan,
-    importReceipt,
-    parseTransferFile,
-    type TransferExport,
-} from "@/database/transfer";
-import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
-
 type PlanFilter = "all" | "active" | "inactive";
 type ReceiptFilter = "all" | "unpaid" | "paid";
-
-function FilterChip({
-    label,
-    selected,
-    onPress,
-}: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable
-            onPress={onPress}
-            className={`min-h-11 flex-1 items-center justify-center rounded-xl border px-2 py-3 ${
-                selected
-                    ? "border-violet-300 bg-violet-50 dark:border-violet-500 dark:bg-violet-950"
-                    : "border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
-            }`}
-        >
-            <Text
-                className={`text-xs font-bold ${
-                    selected
-                        ? "text-violet-700 dark:text-violet-300"
-                        : "text-gray-500 dark:text-gray-400"
-                }`}
-            >
-                {label}
-            </Text>
-        </Pressable>
-    );
-}
 
 export default function SettingsScreen() {
     const db = useSQLiteContext();
