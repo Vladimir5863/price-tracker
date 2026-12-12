@@ -7,7 +7,9 @@ import {
     Stack,
 } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
+import { StatusBar } from "expo-status-bar";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import "../global.css";
 
@@ -16,6 +18,8 @@ function AppNavigation() {
 
     return (
         <RouterThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+            <StatusBar style={isDark ? "light" : "dark"} />
+
             <Stack
                 screenOptions={{
                     headerStyle: {
@@ -67,15 +71,17 @@ function AppNavigation() {
 
 export default function RootLayout() {
     return (
-        <KeyboardProvider>
-            <SQLiteProvider
-                databaseName="price-tracker.db"
-                onInit={initializeDatabase}
-            >
-                <AppThemeProvider>
-                    <AppNavigation />
-                </AppThemeProvider>
-            </SQLiteProvider>
-        </KeyboardProvider>
+        <SafeAreaProvider>
+            <KeyboardProvider>
+                <SQLiteProvider
+                    databaseName="price-tracker.db"
+                    onInit={initializeDatabase}
+                >
+                    <AppThemeProvider>
+                        <AppNavigation />
+                    </AppThemeProvider>
+                </SQLiteProvider>
+            </KeyboardProvider>
+        </SafeAreaProvider>
     );
 }

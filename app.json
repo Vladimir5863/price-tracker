@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "price-tracker",
+    "name": "Price Tracker",
     "slug": "price-tracker",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/images/icon.png"
     },
     "android": {
+        "package": "com.vladimir586.pricetracker",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -41,6 +42,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b41057ea-9193-4e04-a0d9-b4d8bc2c9404"
+      }
     }
   }
 }
