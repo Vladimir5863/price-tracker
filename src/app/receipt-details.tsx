@@ -1,4 +1,4 @@
-import { formatPrice } from "@/utils/format";
+import { formatPrice, formatDate } from "@/utils/format";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -229,7 +229,7 @@ export default function ReceiptDetailsScreen() {
                     </Text>
 
                     <Text className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                        Datum: {receipt.receipt_date}
+                        Datum: {formatDate(receipt.receipt_date)}
                     </Text>
 
                     {receipt.note ? (

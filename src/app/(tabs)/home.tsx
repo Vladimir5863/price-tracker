@@ -1,32 +1,18 @@
-import { MONTHS, SHORT_MONTHS } from "@/constants/months";
+import { PeriodPicker, type Period } from "@/components/period-picker";
+import { MONTHS } from "@/constants/months";
+import {
+    getHomeData,
+    type Activity,
+    type HomeStatistics,
+    type SpendingRecord,
+} from "@/database/stats";
 import { formatDate, formatPrice, parseReceiptDate } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-type Period = "month" | "year";
-
-type SpendingRecord = {
-    receipt_date: string;
-    total: number;
-};
-
-type Activity = {
-    id: number;
-    title: string;
-    subtitle: string;
-    date: string;
-    type: "plan" | "receipt";
-    status: number;
-};
-
-type HomeStatistics = {
-    plans: number;
-    receipts: number;
-};
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -34,12 +20,6 @@ export default function HomeScreen() {
 
     const [period, setPeriod] = useState<Period>("month");
     const [selectedDate, setSelectedDate] = useState(() => new Date());
-
-    const [calendarVisible, setCalendarVisible] = useState(false);
-    const [calendarDate, setCalendarDate] = useState(() => {
-        const today = new Date();
-        return new Date(today.getFullYear(), today.getMonth(), 1);
-    });
 
     const [spendingRecords, setSpendingRecords] = useState<SpendingRecord[]>(
         [],
@@ -51,6 +31,8 @@ export default function HomeScreen() {
         plans: 0,
         receipts: 0,
     });
+
+    const [calendarVisible, setCalendarVisible] = useState(false);
 
     const now = new Date();
 
@@ -85,57 +67,7 @@ export default function HomeScreen() {
         });
     };
 
-    const openCalendar = () => {
-        setCalendarDate(
-            new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1),
-        );
-
-        setCalendarVisible(true);
-    };
-
-    const changeCalendarPeriod = (direction: -1 | 1) => {
-        setCalendarDate((current) => {
-            const yearChange = period === "month" ? 1 : 12;
-
-            const next = new Date(
-                current.getFullYear() + direction * yearChange,
-                current.getMonth(),
-                1,
-            );
-
-            if (next.getFullYear() > now.getFullYear()) {
-                return current;
-            }
-
-            return next;
-        });
-    };
-
-    const selectCalendarMonth = (month: number) => {
-        const year = calendarDate.getFullYear();
-
-        setSelectedDate(new Date(year, month, 1));
-        setCalendarVisible(false);
-    };
-
-    const selectCalendarYear = (year: number) => {
-        setSelectedDate(new Date(year, 0, 1));
-        setCalendarVisible(false);
-    };
-
-    const calendarYears = useMemo(
-        () =>
-            Array.from(
-                { length: 12 },
-                (_, index) => calendarDate.getFullYear() - 5 + index,
-            ),
-        [calendarDate],
-    );
-
-    const isCalendarFuturePeriod =
-        period === "month"
-            ? calendarDate.getFullYear() >= now.getFullYear()
-            : calendarYears[11] >= now.getFullYear();
+    const openCalendar = () => setCalendarVisible(true);
 
     const spending = useMemo(() => {
         return spendingRecords.reduce((sum, record) => {
@@ -164,79 +96,13 @@ export default function HomeScreen() {
 
             async function loadDashboard() {
                 try {
-                    const [records, planCount, receiptCount, latestActivities] =
-                        await Promise.all([
-                            db.getAllAsync<SpendingRecord>(
-                                `
-                            SELECT
-                                r.receipt_date,
-                                COALESCE(
-                                    SUM(ri.quantity * ri.unit_price),
-                                    0
-                                ) AS total
-                            FROM receipts r
-                            LEFT JOIN receipt_items ri
-                                ON ri.receipt_id = r.id
-                            WHERE r.is_paid = 1
-                            GROUP BY r.id, r.receipt_date;
-                            `,
-                            ),
-
-                            db.getFirstAsync<{ count: number }>(
-                                `
-                            SELECT COUNT(*) AS count
-                            FROM shopping_plans;
-                            `,
-                            ),
-
-                            db.getFirstAsync<{ count: number }>(
-                                `
-                            SELECT COUNT(*) AS count
-                            FROM receipts;
-                            `,
-                            ),
-
-                            db.getAllAsync<Activity>(
-                                `
-                            SELECT *
-                            FROM (
-                                SELECT
-                                    id,
-                                    name AS title,
-                                    'Plan kupovine' AS subtitle,
-                                    plan_date AS date,
-                                    'plan' AS type,
-                                    is_active AS status,
-                                    created_at AS sort_date
-                                FROM shopping_plans
-
-                                UNION ALL
-
-                                SELECT
-                                    id,
-                                    store_name AS title,
-                                    'Račun' AS subtitle,
-                                    receipt_date AS date,
-                                    'receipt' AS type,
-                                    is_paid AS status,
-                                    created_at AS sort_date
-                                FROM receipts
-                            )
-                            ORDER BY sort_date DESC, id DESC
-                            LIMIT 5;
-                            `,
-                            ),
-                        ]);
+                    const data = await getHomeData(db);
 
                     if (!active) return;
 
-                    setSpendingRecords(records);
-                    setActivities(latestActivities);
-
-                    setStatistics({
-                        plans: planCount?.count ?? 0,
-                        receipts: receiptCount?.count ?? 0,
-                    });
+                    setSpendingRecords(data.records);
+                    setActivities(data.activities);
+                    setStatistics(data.statistics);
                 } catch (error) {
                     console.error(
                         "Greška pri učitavanju početne stranice:",
@@ -655,222 +521,15 @@ export default function HomeScreen() {
                     )}
                 </View>
             </ScrollView>
-
-            {/* Custom month/year calendar */}
-            <Modal
-                visible={calendarVisible}
-                transparent
-                animationType="fade"
-                statusBarTranslucent
-                onRequestClose={() => setCalendarVisible(false)}
-            >
-                <View className="flex-1 justify-center bg-black/50 px-5">
-                    <Pressable
-                        onPress={() => setCalendarVisible(false)}
-                        className="absolute inset-0"
-                    />
-
-                    <View className="overflow-hidden rounded-3xl bg-white p-5 dark:bg-[#1C1A24]">
-                        {/* Calendar header */}
-                        <View className="mb-5 flex-row items-center justify-between">
-                            <View>
-                                <Text className="text-xs font-semibold uppercase tracking-widest text-violet-500 dark:text-violet-400">
-                                    Izbor perioda
-                                </Text>
-
-                                <Text className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
-                                    {period === "month"
-                                        ? "Izaberi mesec"
-                                        : "Izaberi godinu"}
-                                </Text>
-                            </View>
-
-                            <Pressable
-                                onPress={() => setCalendarVisible(false)}
-                                className="h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-[#302B3B]"
-                            >
-                                <Ionicons
-                                    name="close"
-                                    size={21}
-                                    color="#9CA3AF"
-                                />
-                            </Pressable>
-                        </View>
-
-                        {/* Calendar navigation */}
-                        <View className="mb-5 flex-row items-center justify-between rounded-2xl bg-violet-50 px-3 py-3 dark:bg-[#302747]">
-                            <Pressable
-                                onPress={() => changeCalendarPeriod(-1)}
-                                className="h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-[#49405D]"
-                            >
-                                <Ionicons
-                                    name="chevron-back"
-                                    size={20}
-                                    color="#A78BFA"
-                                />
-                            </Pressable>
-
-                            <View className="items-center">
-                                <Text className="text-lg font-bold text-violet-900 dark:text-violet-200">
-                                    {period === "month"
-                                        ? calendarDate.getFullYear()
-                                        : `${calendarYears[0]} – ${calendarYears[11]}`}
-                                </Text>
-
-                                <Text className="mt-0.5 text-xs text-violet-600 dark:text-violet-300">
-                                    {period === "month"
-                                        ? "Izbor meseca"
-                                        : "Izbor godine"}
-                                </Text>
-                            </View>
-
-                            <Pressable
-                                onPress={() => changeCalendarPeriod(1)}
-                                disabled={isCalendarFuturePeriod}
-                                className="h-10 w-10 items-center justify-center rounded-xl bg-white disabled:opacity-30 dark:bg-[#49405D]"
-                            >
-                                <Ionicons
-                                    name="chevron-forward"
-                                    size={20}
-                                    color="#A78BFA"
-                                />
-                            </Pressable>
-                        </View>
-
-                        {period === "month" ? (
-                            /* Month selection */
-                            <View className="flex-row flex-wrap">
-                                {MONTHS.map((month, index) => {
-                                    const isSelected =
-                                        selectedDate.getFullYear() ===
-                                            calendarDate.getFullYear() &&
-                                        selectedDate.getMonth() === index;
-
-                                    const isCurrentMonth =
-                                        now.getFullYear() ===
-                                            calendarDate.getFullYear() &&
-                                        now.getMonth() === index;
-
-                                    const isFuture =
-                                        calendarDate.getFullYear() >
-                                            now.getFullYear() ||
-                                        (calendarDate.getFullYear() ===
-                                            now.getFullYear() &&
-                                            index > now.getMonth());
-
-                                    return (
-                                        <View
-                                            key={month}
-                                            className="w-1/3 p-1.5"
-                                        >
-                                            <Pressable
-                                                onPress={() =>
-                                                    selectCalendarMonth(index)
-                                                }
-                                                disabled={isFuture}
-                                                className={`items-center justify-center rounded-2xl py-4 ${
-                                                    isSelected
-                                                        ? "bg-violet-600"
-                                                        : isCurrentMonth
-                                                          ? "border-2 border-violet-400 bg-violet-50 dark:bg-violet-950"
-                                                          : "bg-gray-50 dark:bg-[#302B3B]"
-                                                }`}
-                                            >
-                                                <Text
-                                                    className={`text-sm font-bold ${
-                                                        isSelected
-                                                            ? "text-white"
-                                                            : isFuture
-                                                              ? "text-gray-300 dark:text-gray-600"
-                                                              : "text-gray-700 dark:text-gray-200"
-                                                    }`}
-                                                >
-                                                    {SHORT_MONTHS[index]}
-                                                </Text>
-                                            </Pressable>
-                                        </View>
-                                    );
-                                })}
-                            </View>
-                        ) : (
-                            /* Year selection */
-                            <View className="flex-row flex-wrap">
-                                {calendarYears.map((year) => {
-                                    const isSelected =
-                                        selectedDate.getFullYear() === year;
-
-                                    const isCurrentYear =
-                                        now.getFullYear() === year;
-
-                                    const isFuture = year > now.getFullYear();
-
-                                    return (
-                                        <View
-                                            key={year}
-                                            className="w-1/3 p-1.5"
-                                        >
-                                            <Pressable
-                                                onPress={() =>
-                                                    selectCalendarYear(year)
-                                                }
-                                                disabled={isFuture}
-                                                className={`items-center justify-center rounded-2xl py-5 ${
-                                                    isSelected
-                                                        ? "bg-violet-600"
-                                                        : isCurrentYear
-                                                          ? "border-2 border-violet-400 bg-violet-50 dark:bg-violet-950"
-                                                          : "bg-gray-50 dark:bg-[#302B3B]"
-                                                }`}
-                                            >
-                                                <Text
-                                                    className={`text-base font-bold ${
-                                                        isSelected
-                                                            ? "text-white"
-                                                            : isFuture
-                                                              ? "text-gray-300 dark:text-gray-600"
-                                                              : "text-gray-700 dark:text-gray-200"
-                                                    }`}
-                                                >
-                                                    {year}
-                                                </Text>
-                                            </Pressable>
-                                        </View>
-                                    );
-                                })}
-                            </View>
-                        )}
-
-                        {/* Today shortcut */}
-                        <Pressable
-                            onPress={() => {
-                                const today = new Date();
-
-                                setSelectedDate(today);
-                                setCalendarDate(
-                                    new Date(
-                                        today.getFullYear(),
-                                        today.getMonth(),
-                                        1,
-                                    ),
-                                );
-                                setCalendarVisible(false);
-                            }}
-                            className="mt-5 flex-row items-center justify-center rounded-xl bg-violet-50 py-3 dark:bg-violet-950"
-                        >
-                            <Ionicons
-                                name="today-outline"
-                                size={18}
-                                color="#A78BFA"
-                            />
-
-                            <Text className="ml-2 text-sm font-bold text-violet-700 dark:text-violet-200">
-                                Vrati na tekući{" "}
-                                {period === "month" ? "mesec" : "godinu"}
-                            </Text>
-                        </Pressable>
-                    </View>
-                </View>
-            </Modal>
+            {calendarVisible && (
+                <PeriodPicker
+                    visible
+                    period={period}
+                    selectedDate={selectedDate}
+                    onSelect={setSelectedDate}
+                    onClose={() => setCalendarVisible(false)}
+                />
+            )}
         </SafeAreaView>
     );
 }

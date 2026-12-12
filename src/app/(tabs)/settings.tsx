@@ -12,6 +12,7 @@ import {
     type TransferExport,
 } from "@/database/transfer";
 import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
+import { formatDate, formatPrice } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
@@ -572,7 +573,7 @@ Stavki računa: ${result.receiptItems}`,
                             <ExportRow
                                 key={plan.id}
                                 title={plan.name}
-                                subtitle={`${plan.plan_date} · ${plan.item_count} stavki · ${plan.is_active ? "Aktivan" : "Neaktivan"}`}
+                                subtitle={`${formatDate(plan.plan_date)} · ${plan.item_count} stavki · ${plan.is_active ? "Aktivan" : "Neaktivan"}`}
                                 onPress={() => handleExportPlan(plan)}
                             />
                         ))
@@ -632,7 +633,7 @@ Stavki računa: ${result.receiptItems}`,
                             <ExportRow
                                 key={receipt.id}
                                 title={receipt.store_name}
-                                subtitle={`${receipt.receipt_date} · ${receipt.total.toFixed(2)} RSD · ${receipt.is_paid ? "Plaćen" : "Neplaćen"}`}
+                                subtitle={`${formatDate(receipt.receipt_date)} · ${formatPrice(receipt.total)} RSD · ${receipt.is_paid ? "Plaćen" : "Neplaćen"}`}
                                 onPress={() => handleExportReceipt(receipt)}
                             />
                         ))

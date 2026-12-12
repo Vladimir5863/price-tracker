@@ -1,3 +1,12 @@
+import {
+    addPlanItem,
+    deletePlanItem,
+    getPlanById,
+    updatePlanItem,
+    type ShoppingPlanItem,
+} from "@/database/plans";
+import { useAppTheme } from "@/theme/theme-provider";
+import { formatDate } from "@/utils/format";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -13,15 +22,6 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import {
-    addPlanItem,
-    deletePlanItem,
-    getPlanById,
-    updatePlanItem,
-    type ShoppingPlanItem,
-} from "@/database/plans";
-import { useAppTheme } from "@/theme/theme-provider";
 
 type PlanDetails = {
     id: number;
@@ -225,7 +225,7 @@ export default function PlanDetailsScreen() {
                         {plan.name}
                     </Text>
                     <Text className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                        Datum plana: {plan.plan_date}
+                        Datum plana: {formatDate(plan.plan_date)}
                     </Text>
 
                     <View className="mt-5 flex-row gap-3">

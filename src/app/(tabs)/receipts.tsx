@@ -1,5 +1,5 @@
 import { FilterOption } from "@/components/filter-option";
-import { formatPrice } from "@/utils/format";
+import { formatPrice, formatDate } from "@/utils/format";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -246,7 +246,7 @@ export default function ReceiptsScreen() {
                                         </Text>
 
                                         <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                            {receipt.receipt_date}
+                                            {formatDate(receipt.receipt_date)}
                                         </Text>
                                     </View>
 
