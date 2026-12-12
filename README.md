@@ -1,56 +1,103 @@
-# Welcome to your Expo app 👋
+# Price Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikacija za praćenje troškova kupovine, upravljanje planovima kupovine i evidenciju računa.
 
-## Get started
+## Tehnologije
 
-1. Install dependencies
+- **React Native** – razvoj mobilne aplikacije
+- **Expo** – razvojno okruženje i build aplikacije
+- **Expo Router** – navigacija
+- **NativeWind** – stilizovanje komponenti pomoću Tailwind CSS klasa
+- **Expo SQLite** – lokalna baza podataka
+- **TypeScript** – tipizacija i sigurniji razvoj
 
-   ```bash
-   npm install
-   ```
+## Funkcionalnosti
 
-2. Start the app
+### Početna stranica
 
-   ```bash
-   npx expo start
-   ```
+- Pregled ukupnih troškova.
+- Pregled mesečne i godišnje potrošnje.
+- Izbor datuma pomoću kalendara.
 
-In the output, you'll find options to open the app in a
+### Planovi kupovine
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Kreiranje i izmena planova kupovine.
+- Dodavanje proizvoda, količina i jedinica mere.
+- Aktiviranje i deaktiviranje planova.
+- Filtriranje aktivnih i neaktivnih planova.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Računi
 
-## Get a fresh project
+- Evidencija računa i prodavnica.
+- Povezivanje računa sa planovima kupovine.
+- Dodavanje proizvoda, količina i cena.
+- Automatski obračun ukupne vrednosti računa.
+- Označavanje računa kao plaćenih ili neplaćenih.
+- Filtriranje računa prema statusu.
 
-When you're ready, run:
+### Podešavanja
+
+- Light, Dark i System tema.
+- Uvoz i izvoz podataka.
+- Izvoz pojedinačnih planova i računa.
+- Upravljanje podacima aplikacije.
+
+## Instalacija
+
+### Preduslovi
+
+- Node.js
+- pnpm
+- Expo CLI (koristi se kroz `npx` ili `pnpm exec`)
+- Expo Go ili Android uređaj/emulator
+
+### Preuzimanje projekta
 
 ```bash
-npm run reset-project
+git clone https://github.com/Vladimir5863/price-tracker.git
+cd price-tracker
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Instalacija zavisnosti
 
-### Other setup steps
+```bash
+pnpm install
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Pokretanje aplikacije
 
-## Learn more
+```bash
+pnpm exec expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Za Android uređaj možeš koristiti Expo Go ili odgovarajući development build.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Android build
 
-## Join the community
+Za pravljenje Android aplikacije koristi se [Expo EAS Build](https://docs.expo.dev/build/introduction/).
 
-Join our community of developers creating universal apps.
+### APK – instalacija na Android uređaj
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+pnpm exec eas build --platform android --profile preview
+```
+
+Ovaj build generiše APK fajl koji možeš direktno instalirati na Android uređaj.
+
+### AAB – Google Play Store
+
+```bash
+pnpm exec eas build --platform android --profile production
+```
+
+Ovaj build generiše AAB fajl namenjen objavljivanju na Google Play Store-u.
+
+## Baza podataka
+
+Aplikacija koristi SQLite za lokalno čuvanje podataka.
+
+Podaci se čuvaju na uređaju, a izvoz i uvoz omogućavaju pravljenje rezervnih kopija i prenos podataka između uređaja.
+
+## Licenca
+
+Licenca trenutno nije definisana.
