@@ -50,6 +50,24 @@ export async function getPlans(
     );
 }
 
+export type PlanDetails = {
+    id: number;
+    name: string;
+    plan_date: string;
+};
+
+export async function getPlanDetails(
+    db: SQLiteDatabase,
+    planId: number,
+): Promise<PlanDetails | null> {
+    return db.getFirstAsync<PlanDetails>(
+        `SELECT id, name, plan_date
+         FROM shopping_plans
+         WHERE id = ?;`,
+        [planId],
+    );
+}
+
 export async function getPlanById(
     db: SQLiteDatabase,
     planId: number,

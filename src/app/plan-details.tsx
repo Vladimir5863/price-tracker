@@ -2,7 +2,9 @@ import {
     addPlanItem,
     deletePlanItem,
     getPlanById,
+    getPlanDetails,
     updatePlanItem,
+    type PlanDetails,
     type ShoppingPlanItem,
 } from "@/database/plans";
 import { useAppTheme } from "@/theme/theme-provider";
@@ -22,12 +24,6 @@ import {
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-type PlanDetails = {
-    id: number;
-    name: string;
-    plan_date: string;
-};
 
 type ItemForm = {
     name: string;
@@ -64,12 +60,7 @@ export default function PlanDetailsScreen() {
                 throw new Error("Neispravan ID plana.");
             }
 
-            const result = await db.getFirstAsync<PlanDetails>(
-                `SELECT id, name, plan_date
-                 FROM shopping_plans
-                 WHERE id = ?;`,
-                [planId],
-            );
+            const result = await getPlanDetails(db, planId);
 
             if (!result) {
                 setPlan(null);

@@ -1,3 +1,6 @@
+import { QuickActions } from "@/components/home/quick-actions";
+import { RecentActivities } from "@/components/home/recent-activities";
+import { StatsOverview } from "@/components/home/stats-overview";
 import { PeriodPicker, type Period } from "@/components/period-picker";
 import { MONTHS } from "@/constants/months";
 import {
@@ -6,7 +9,7 @@ import {
     type HomeStatistics,
     type SpendingRecord,
 } from "@/database/stats";
-import { formatDate, formatPrice, parseReceiptDate } from "@/utils/format";
+import { formatPrice, parseReceiptDate } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
@@ -332,194 +335,9 @@ export default function HomeScreen() {
                     </Text>
                 </View>
 
-                {/* Statistics */}
-                <View className="mb-7">
-                    <Text className="mb-3 text-lg font-bold text-gray-900 dark:text-white">
-                        Tvoj pregled
-                    </Text>
-
-                    <View className="flex-row gap-3">
-                        <View className="flex-1 rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#302B3B] dark:bg-[#1C1A24]">
-                            <View className="h-10 w-10 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-950">
-                                <Ionicons
-                                    name="clipboard-outline"
-                                    size={21}
-                                    color="#8B5CF6"
-                                />
-                            </View>
-
-                            <Text className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">
-                                {statistics.plans}
-                            </Text>
-
-                            <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                Planovi kupovine
-                            </Text>
-                        </View>
-
-                        <View className="flex-1 rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#302B3B] dark:bg-[#1C1A24]">
-                            <View className="h-10 w-10 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950">
-                                <Ionicons
-                                    name="receipt-outline"
-                                    size={21}
-                                    color="#A78BFA"
-                                />
-                            </View>
-
-                            <Text className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">
-                                {statistics.receipts}
-                            </Text>
-
-                            <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                Sačuvani računi
-                            </Text>
-                        </View>
-                    </View>
-                </View>
-
-                {/* Quick actions */}
-                <View className="mb-7">
-                    <Text className="mb-3 text-lg font-bold text-gray-900 dark:text-white">
-                        Brze akcije
-                    </Text>
-
-                    <Pressable
-                        onPress={() => router.push("/create-plan")}
-                        className="mb-3 flex-row items-center rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#302B3B] dark:bg-[#1C1A24]"
-                    >
-                        <View className="h-12 w-12 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-950">
-                            <Ionicons name="add" size={27} color="#8B5CF6" />
-                        </View>
-
-                        <View className="ml-4 flex-1">
-                            <Text className="font-bold text-gray-900 dark:text-white">
-                                Novi plan kupovine
-                            </Text>
-
-                            <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                Dodaj proizvode i količine.
-                            </Text>
-                        </View>
-
-                        <Ionicons
-                            name="chevron-forward"
-                            size={20}
-                            color="#9CA3AF"
-                        />
-                    </Pressable>
-
-                    <Pressable
-                        onPress={() => router.push("/create-receipt")}
-                        className="flex-row items-center rounded-2xl border border-gray-100 bg-white p-4 dark:border-[#302B3B] dark:bg-[#1C1A24]"
-                    >
-                        <View className="h-12 w-12 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950">
-                            <Ionicons
-                                name="receipt-outline"
-                                size={23}
-                                color="#A78BFA"
-                            />
-                        </View>
-
-                        <View className="ml-4 flex-1">
-                            <Text className="font-bold text-gray-900 dark:text-white">
-                                Unesi novi račun
-                            </Text>
-
-                            <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                Evidentiraj proizvode i cene.
-                            </Text>
-                        </View>
-
-                        <Ionicons
-                            name="chevron-forward"
-                            size={20}
-                            color="#9CA3AF"
-                        />
-                    </Pressable>
-                </View>
-
-                {/* Recent activities */}
-                <View>
-                    <View className="mb-3 flex-row items-center justify-between">
-                        <Text className="text-lg font-bold text-gray-900 dark:text-white">
-                            Poslednje aktivnosti
-                        </Text>
-
-                        <Text className="text-xs font-medium text-gray-400 dark:text-gray-500">
-                            Poslednjih 5
-                        </Text>
-                    </View>
-
-                    {activities.length === 0 ? (
-                        <View className="items-center rounded-2xl border border-gray-100 bg-white px-6 py-8 dark:border-[#302B3B] dark:bg-[#1C1A24]">
-                            <View className="h-14 w-14 items-center justify-center rounded-full bg-violet-50 dark:bg-violet-950">
-                                <Ionicons
-                                    name="time-outline"
-                                    size={27}
-                                    color="#8B5CF6"
-                                />
-                            </View>
-
-                            <Text className="mt-4 font-semibold text-gray-900 dark:text-white">
-                                Još nema aktivnosti
-                            </Text>
-
-                            <Text className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
-                                Kada napraviš plan ili sačuvaš račun, pojaviće
-                                se ovde.
-                            </Text>
-                        </View>
-                    ) : (
-                        <View className="rounded-2xl border border-gray-100 bg-white px-4 dark:border-[#302B3B] dark:bg-[#1C1A24]">
-                            {activities.map((activity, index) => (
-                                <Pressable
-                                    key={`${activity.type}-${activity.id}`}
-                                    onPress={() =>
-                                        router.push(
-                                            activity.type === "plan"
-                                                ? `/plan-details?id=${activity.id}`
-                                                : `/receipt-details?id=${activity.id}`,
-                                        )
-                                    }
-                                    className={`flex-row items-center py-4 ${
-                                        index !== activities.length - 1
-                                            ? "border-b border-gray-100 dark:border-[#302B3B]"
-                                            : ""
-                                    }`}
-                                >
-                                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-violet-50 dark:bg-violet-950">
-                                        <Ionicons
-                                            name={
-                                                activity.type === "plan"
-                                                    ? "clipboard-outline"
-                                                    : "receipt-outline"
-                                            }
-                                            size={22}
-                                            color="#8B5CF6"
-                                        />
-                                    </View>
-
-                                    <View className="ml-3 flex-1">
-                                        <Text className="text-sm font-bold text-gray-900 dark:text-white">
-                                            {activity.title}
-                                        </Text>
-
-                                        <Text className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                            {activity.subtitle} ·{" "}
-                                            {formatDate(activity.date)}
-                                        </Text>
-                                    </View>
-
-                                    <Ionicons
-                                        name="chevron-forward"
-                                        size={18}
-                                        color="#9CA3AF"
-                                    />
-                                </Pressable>
-                            ))}
-                        </View>
-                    )}
-                </View>
+                <StatsOverview statistics={statistics} />
+                <QuickActions />
+                <RecentActivities activities={activities} />
             </ScrollView>
             {calendarVisible && (
                 <PeriodPicker

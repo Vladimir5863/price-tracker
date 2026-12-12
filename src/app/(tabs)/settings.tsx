@@ -2,9 +2,10 @@ import { ExportRow } from "@/components/export-row";
 import { FilterChip } from "@/components/filter-chip";
 import { SearchInput } from "@/components/search-input";
 import { SectionTitle } from "@/components/section-title";
+import { ThemeSelector } from "@/components/theme-selector";
 import { getPlans, type ShoppingPlan } from "@/database/plans";
 import { getReceipts, type Receipt } from "@/database/receipts";
-import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
+import { useAppTheme } from "@/theme/theme-provider";
 import {
     exportAllToFile,
     exportPlanToFile,
@@ -42,32 +43,6 @@ export default function SettingsScreen() {
 
     const [receiptSearch, setReceiptSearch] = useState("");
     const [receiptFilter, setReceiptFilter] = useState<ReceiptFilter>("all");
-
-    const themeOptions: {
-        value: ThemeMode;
-        label: string;
-        description: string;
-        icon: keyof typeof Ionicons.glyphMap;
-    }[] = [
-        {
-            value: "light",
-            label: "Svetla",
-            description: "Uvek koristi svetlu temu.",
-            icon: "sunny-outline",
-        },
-        {
-            value: "dark",
-            label: "Tamna",
-            description: "Uvek koristi tamnu temu.",
-            icon: "moon-outline",
-        },
-        {
-            value: "system",
-            label: "Automatski",
-            description: "Prati podešavanje telefona.",
-            icon: "phone-portrait-outline",
-        },
-    ];
 
     const loadData = useCallback(async () => {
         try {
@@ -228,65 +203,7 @@ export default function SettingsScreen() {
                         subtitle="Izaberi temu koja ti najviše odgovara."
                     />
 
-                    <View className="gap-2">
-                        {themeOptions.map((option) => {
-                            const selected = theme === option.value;
-
-                            return (
-                                <Pressable
-                                    key={option.value}
-                                    onPress={() => void setTheme(option.value)}
-                                    className={`flex-row items-center rounded-2xl border p-4 ${
-                                        selected
-                                            ? "border-violet-300 bg-violet-50 dark:border-violet-500 dark:bg-violet-950"
-                                            : "border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800"
-                                    }`}
-                                >
-                                    <View
-                                        className={`mr-3 h-11 w-11 items-center justify-center rounded-xl ${
-                                            selected
-                                                ? "bg-violet-200 dark:bg-violet-900"
-                                                : "bg-gray-100 dark:bg-gray-700"
-                                        }`}
-                                    >
-                                        <Ionicons
-                                            name={option.icon}
-                                            size={22}
-                                            color={
-                                                selected ? "#8B5CF6" : "#9CA3AF"
-                                            }
-                                        />
-                                    </View>
-
-                                    <View className="flex-1">
-                                        <Text
-                                            className={`font-bold ${
-                                                selected
-                                                    ? "text-violet-800 dark:text-violet-200"
-                                                    : "text-[#241B35] dark:text-gray-100"
-                                            }`}
-                                        >
-                                            {option.label}
-                                        </Text>
-
-                                        <Text className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                            {option.description}
-                                        </Text>
-                                    </View>
-
-                                    <Ionicons
-                                        name={
-                                            selected
-                                                ? "radio-button-on"
-                                                : "radio-button-off"
-                                        }
-                                        size={22}
-                                        color={selected ? "#8B5CF6" : "#9CA3AF"}
-                                    />
-                                </Pressable>
-                            );
-                        })}
-                    </View>
+                    <ThemeSelector />
                 </View>
 
                 {/* Import / Export */}
