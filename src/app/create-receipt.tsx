@@ -1,4 +1,4 @@
-import AppAlert, { type AlertVariant } from "@/components/app-alert";
+import AppAlert, { type AlertState } from "@/components/app-alert";
 import { createReceipt, type NewReceiptItem } from "@/database/receipts";
 import { useAppTheme } from "@/theme/theme-provider";
 import {
@@ -24,13 +24,6 @@ type ReceiptItemForm = {
     quantity: string;
     unit: string;
     price: string;
-};
-
-type AlertState = {
-    title: string;
-    message: string;
-    variant: AlertVariant;
-    onConfirm?: () => void;
 };
 
 const createEmptyItem = (): ReceiptItemForm => ({

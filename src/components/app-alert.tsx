@@ -108,3 +108,12 @@ export default function AppAlert({
         </Modal>
     );
 }
+
+export type AlertState = {
+    title: string;
+    message: string;
+    variant: AlertVariant;
+    primaryText?: string;
+    secondaryText?: string;
+    onConfirm?: () => void;
+};

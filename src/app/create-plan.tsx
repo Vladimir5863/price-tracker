@@ -1,4 +1,4 @@
-import AppAlert, { type AlertVariant } from "@/components/app-alert";
+import AppAlert, { type AlertState } from "@/components/app-alert";
 import { createPlan, type NewShoppingPlanItem } from "@/database/plans";
 import { useAppTheme } from "@/theme/theme-provider";
 import { parseNumber, toDatabaseDate, toDisplayDate } from "@/utils/format";
@@ -18,13 +18,6 @@ type PlanItemForm = {
     name: string;
     quantity: string;
     unit: string;
-};
-
-type AlertState = {
-    title: string;
-    message: string;
-    variant: AlertVariant;
-    onConfirm?: () => void;
 };
 
 const createEmptyItem = (): PlanItemForm => ({

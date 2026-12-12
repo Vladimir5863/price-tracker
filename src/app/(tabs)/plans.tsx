@@ -6,22 +6,13 @@ import { useCallback, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import AppAlert, { type AlertVariant } from "@/components/app-alert";
+import AppAlert, { type AlertState } from "@/components/app-alert";
 import {
     deletePlan,
     getPlans,
     updatePlanStatus,
     type ShoppingPlan,
 } from "@/database/plans";
-
-type AlertState = {
-    title: string;
-    message: string;
-    variant: AlertVariant;
-    primaryText: string;
-    secondaryText?: string;
-    onConfirm?: () => void;
-};
 
 export default function PlansScreen() {
     const router = useRouter();

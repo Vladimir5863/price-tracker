@@ -1,27 +1,18 @@
 import { FilterOption } from "@/components/filter-option";
-import { formatPrice, formatDate } from "@/utils/format";
+import { formatDate, formatPrice } from "@/utils/format";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import AppAlert, { type AlertVariant } from "@/components/app-alert";
+import AppAlert, { type AlertState } from "@/components/app-alert";
 import {
     deleteReceipt,
     getReceipts,
     updateReceiptStatus,
     type Receipt,
 } from "@/database/receipts";
-
-type AlertState = {
-    title: string;
-    message: string;
-    variant: AlertVariant;
-    primaryText: string;
-    secondaryText?: string;
-    onConfirm?: () => void;
-};
 
 export default function ReceiptsScreen() {
     const router = useRouter();
