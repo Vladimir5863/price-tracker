@@ -1,23 +1,16 @@
 import { FilterChip } from "@/components/filter-chip";
 import { getPlans, type ShoppingPlan } from "@/database/plans";
 import { getReceipts, type Receipt } from "@/database/receipts";
-import {
-    exportAllData,
-    exportPlan,
-    exportReceipt,
-    importAllData,
-    importPlan,
-    importReceipt,
-    parseTransferFile,
-    type TransferExport,
-} from "@/database/transfer";
 import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
+import {
+    exportAllToFile,
+    exportPlanToFile,
+    exportReceiptToFile,
+    importFromFile,
+} from "@/utils/file-transfer";
 import { formatDate, formatPrice } from "@/utils/format";
 import { Ionicons } from "@expo/vector-icons";
-import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system/legacy";
 import { useFocusEffect } from "expo-router";
-import * as Sharing from "expo-sharing";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -128,42 +121,10 @@ export default function SettingsScreen() {
         });
     }, [receipts, receiptSearch, receiptFilter]);
 
-    // Priprema datoteke i otvaranje sistemskog menija za čuvanje i deljenje.
-    const shareFile = async (data: TransferExport, fileName: string) => {
-        const directory = FileSystem.cacheDirectory;
-
-        if (!directory) {
-            throw new Error("Direktorijum za čuvanje datoteka nije dostupan.");
-        }
-
-        const fileUri = `${directory}${fileName}`;
-
-        await FileSystem.writeAsStringAsync(
-            fileUri,
-            JSON.stringify(data, null, 2),
-        );
-
-        const available = await Sharing.isAvailableAsync();
-
-        if (!available) {
-            throw new Error("Deljenje datoteka nije dostupno na ovom uređaju.");
-        }
-
-        await Sharing.shareAsync(fileUri, {
-            mimeType: "application/json",
-            dialogTitle: "Export podataka",
-            UTI: "public.json",
-        });
-    };
-
     const handleExportAll = async () => {
         try {
             setLoading(true);
-
-            const data = await exportAllData(db);
-            const date = new Date().toISOString().slice(0, 10);
-
-            await shareFile(data, `price-tracker-${date}.json`);
+            await exportAllToFile(db);
         } catch (error) {
             Alert.alert(
                 "Greška pri exportu",
@@ -179,10 +140,7 @@ export default function SettingsScreen() {
     const handleExportPlan = async (plan: ShoppingPlan) => {
         try {
             setLoading(true);
-
-            const data = await exportPlan(db, plan.id);
-
-            await shareFile(data, `plan-${plan.id}.json`);
+            await exportPlanToFile(db, plan);
         } catch (error) {
             Alert.alert(
                 "Greška pri exportu",
@@ -198,10 +156,7 @@ export default function SettingsScreen() {
     const handleExportReceipt = async (receipt: Receipt) => {
         try {
             setLoading(true);
-
-            const data = await exportReceipt(db, receipt.id);
-
-            await shareFile(data, `racun-${receipt.id}.json`);
+            await exportReceiptToFile(db, receipt);
         } catch (error) {
             Alert.alert(
                 "Greška pri exportu",
@@ -214,43 +169,22 @@ export default function SettingsScreen() {
         }
     };
 
-    // Uvoz uvek dodaje podatke. Postojeći podaci se ne brišu.
-    const performImport = async (content: string) => {
+    const handleImport = async () => {
         try {
             setLoading(true);
 
-            const file = parseTransferFile(content);
+            const result = await importFromFile(db);
 
-            if (file.type === "all") {
-                const result = await importAllData(db, file);
-
-                Alert.alert(
-                    "Import uspešan",
-                    `Uspešno su dodati podaci:
-
-Planova: ${result.plans}
-Stavki planova: ${result.planItems}
-Računa: ${result.receipts}
-Stavki računa: ${result.receiptItems}`,
-                );
-            } else if (file.type === "plan") {
-                await importPlan(db, file);
-
-                Alert.alert(
-                    "Import uspešan",
-                    "Plan i njegove stavke su uspešno dodati.",
-                );
-            } else {
-                await importReceipt(db, file);
-
-                Alert.alert(
-                    "Import uspešan",
-                    "Račun i njegove stavke su uspešno dodati.",
-                );
+            if (!result) {
+                return;
             }
+
+            Alert.alert("Import uspešan", result.message);
 
             await loadData();
         } catch (error) {
+            console.error("Import error:", error);
+
             Alert.alert(
                 "Greška pri importu",
                 error instanceof Error
@@ -259,33 +193,6 @@ Stavki računa: ${result.receiptItems}`,
             );
         } finally {
             setLoading(false);
-        }
-    };
-
-    const handleImport = async () => {
-        try {
-            const result = await DocumentPicker.getDocumentAsync({
-                type: ["application/json", "text/json"],
-                copyToCacheDirectory: true,
-                multiple: false,
-            });
-
-            if (result.canceled || !result.assets.length) {
-                return;
-            }
-
-            const content = await FileSystem.readAsStringAsync(
-                result.assets[0].uri,
-            );
-
-            await performImport(content);
-        } catch (error) {
-            Alert.alert(
-                "Greška",
-                error instanceof Error
-                    ? error.message
-                    : "Nije moguće pročitati izabranu datoteku.",
-            );
         }
     };
 
