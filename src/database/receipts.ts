@@ -111,6 +111,7 @@ export async function createReceipt(
     date: string,
     note: string,
     items: NewReceiptItem[],
+    planId: number | null = null,
 ): Promise<number> {
     let receiptId = 0;
 
@@ -118,10 +119,10 @@ export async function createReceipt(
         const result = await db.runAsync(
             `
             INSERT INTO receipts
-                (store_name, receipt_date, note)
-            VALUES (?, ?, ?);
+                (store_name, receipt_date, note, shopping_plan_id)
+            VALUES (?, ?, ?, ?);
             `,
-            [storeName.trim(), date.trim(), note.trim() || null],
+            [storeName.trim(), date.trim(), note.trim() || null, planId],
         );
 
         receiptId = result.lastInsertRowId;
@@ -232,4 +233,15 @@ export async function deleteReceipt(
     receiptId: number,
 ): Promise<void> {
     await db.runAsync("DELETE FROM receipts WHERE id = ?;", [receiptId]);
+}
+
+export async function linkReceiptToPlan(
+    db: SQLiteDatabase,
+    receiptId: number,
+    planId: number,
+): Promise<void> {
+    await db.runAsync(
+        "UPDATE receipts SET shopping_plan_id = ? WHERE id = ? AND shopping_plan_id IS NULL;",
+        [planId, receiptId],
+    );
 }

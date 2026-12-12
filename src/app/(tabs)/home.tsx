@@ -16,6 +16,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BudgetCard } from "@/components/home/budget-card";
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -334,7 +335,7 @@ export default function HomeScreen() {
                         Prikaz samo plaćenih računa
                     </Text>
                 </View>
-
+                {period === "month" && <BudgetCard spent={spending} />}
                 <StatsOverview statistics={statistics} />
                 <QuickActions />
                 <RecentActivities activities={activities} />

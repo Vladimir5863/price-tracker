@@ -1,4 +1,6 @@
 import AppAlert, { type AlertState } from "@/components/app-alert";
+import { NameSuggestions } from "@/components/name-suggestions";
+import { PlanItemPicker } from "@/components/plan-item-picker";
 import { createReceipt, type NewReceiptItem } from "@/database/receipts";
 import { useAppTheme } from "@/theme/theme-provider";
 import {
@@ -29,8 +31,8 @@ type ReceiptItemForm = {
 const createEmptyItem = (): ReceiptItemForm => ({
     id: Math.random().toString(36).slice(2),
     name: "",
-    quantity: "1",
-    unit: "kom",
+    quantity: "",
+    unit: "",
     price: "",
 });
 
@@ -46,6 +48,7 @@ export default function CreateReceiptScreen() {
     const [items, setItems] = useState<ReceiptItemForm[]>([createEmptyItem()]);
     const [saving, setSaving] = useState(false);
     const [alert, setAlert] = useState<AlertState | null>(null);
+    const [planId, setPlanId] = useState<number | null>(null);
 
     const inputClass =
         "mt-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-base text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100";
@@ -151,6 +154,7 @@ export default function CreateReceiptScreen() {
                 toDatabaseDate(date),
                 note,
                 preparedItems,
+                planId,
             );
 
             setAlert({
@@ -293,7 +297,26 @@ export default function CreateReceiptScreen() {
                             </Text>
                         </View>
                     </View>
-
+                    <PlanItemPicker
+                        planId={planId}
+                        usedNames={items.map((item) => item.name)}
+                        onSelectPlan={setPlanId}
+                        onAdd={(planItem) =>
+                            setItems((current) => [
+                                // izbaci praznu stavku pre dodavanja
+                                ...current.filter(
+                                    (item) =>
+                                        item.name.trim() || item.price.trim(),
+                                ),
+                                {
+                                    ...createEmptyItem(),
+                                    name: planItem.name,
+                                    quantity: String(planItem.quantity),
+                                    unit: planItem.unit,
+                                },
+                            ])
+                        }
+                    />
                     {items.map((item, index) => (
                         <View
                             key={item.id}
@@ -327,6 +350,28 @@ export default function CreateReceiptScreen() {
                                 placeholder="Npr. Mleko"
                                 placeholderTextColor="#9CA3AF"
                                 className={inputClass}
+                            />
+                            <NameSuggestions
+                                value={item.name}
+                                onSelect={(suggestion) => {
+                                    updateItem(
+                                        item.id,
+                                        "name",
+                                        suggestion.name,
+                                    );
+                                    updateItem(
+                                        item.id,
+                                        "unit",
+                                        suggestion.unit,
+                                    );
+                                    if (suggestion.unit_price !== null) {
+                                        updateItem(
+                                            item.id,
+                                            "price",
+                                            String(suggestion.unit_price),
+                                        );
+                                    }
+                                }}
                             />
 
                             <View className="mt-4 flex-row gap-3">

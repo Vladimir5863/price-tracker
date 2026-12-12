@@ -1,3 +1,4 @@
+import { PlanActions } from "@/components/plan-actions";
 import {
     addPlanItem,
     deletePlanItem,
@@ -33,8 +34,8 @@ type ItemForm = {
 
 const emptyForm: ItemForm = {
     name: "",
-    quantity: "1",
-    unit: "kom",
+    quantity: "",
+    unit: "",
 };
 
 export default function PlanDetailsScreen() {
@@ -218,6 +219,11 @@ export default function PlanDetailsScreen() {
                     <Text className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                         Datum plana: {formatDate(plan.plan_date)}
                     </Text>
+                    <PlanActions
+                        name={plan.name}
+                        date={plan.plan_date}
+                        items={items}
+                    />
 
                     <View className="mt-5 flex-row gap-3">
                         <View className="flex-1 rounded-xl bg-violet-50 p-3 dark:bg-violet-950">

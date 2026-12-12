@@ -15,11 +15,13 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PlanItemPicker } from "@/components/plan-item-picker";
 import {
     addReceiptItem,
     deleteReceiptItem,
     getReceiptById,
     getReceiptItems,
+    linkReceiptToPlan,
     updateReceiptItem,
     type Receipt,
     type ReceiptItem,
@@ -35,8 +37,8 @@ type ItemForm = {
 
 const emptyForm: ItemForm = {
     name: "",
-    quantity: "1",
-    unit: "kom",
+    quantity: "",
+    unit: "",
     unit_price: "",
 };
 
@@ -52,6 +54,7 @@ export default function ReceiptDetailsScreen() {
     const [modalVisible, setModalVisible] = useState(false);
     const [editingItem, setEditingItem] = useState<ReceiptItem | null>(null);
     const [form, setForm] = useState<ItemForm>(emptyForm);
+    const [planId, setPlanId] = useState<number | null>(null);
 
     const receiptId = Number(id);
 
@@ -143,6 +146,10 @@ export default function ReceiptDetailsScreen() {
                 await updateReceiptItem(db, editingItem.id, data);
             } else {
                 await addReceiptItem(db, receiptId, data);
+                const usedPlanId = receipt?.shopping_plan_id ?? planId;
+                if (usedPlanId !== null) {
+                    await linkReceiptToPlan(db, receiptId, usedPlanId);
+                }
             }
 
             setModalVisible(false);
@@ -360,6 +367,30 @@ export default function ReceiptDetailsScreen() {
                             keyboardShouldPersistTaps="handled"
                             showsVerticalScrollIndicator={false}
                         >
+                            {!editingItem && (
+                                <View className="mb-4">
+                                    <PlanItemPicker
+                                        planId={
+                                            receipt.shopping_plan_id ?? planId
+                                        }
+                                        lockedPlanId={receipt.shopping_plan_id}
+                                        usedNames={items.map(
+                                            (item) => item.name,
+                                        )}
+                                        onSelectPlan={setPlanId}
+                                        onAdd={(planItem) =>
+                                            setForm({
+                                                name: planItem.name,
+                                                quantity: String(
+                                                    planItem.quantity,
+                                                ),
+                                                unit: planItem.unit,
+                                                unit_price: "",
+                                            })
+                                        }
+                                    />
+                                </View>
+                            )}
                             <Text className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
                                 Naziv proizvoda
                             </Text>

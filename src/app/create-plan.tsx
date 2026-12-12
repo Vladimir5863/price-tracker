@@ -1,4 +1,5 @@
 import AppAlert, { type AlertState } from "@/components/app-alert";
+import { NameSuggestions } from "@/components/name-suggestions";
 import { createPlan, type NewShoppingPlanItem } from "@/database/plans";
 import { useAppTheme } from "@/theme/theme-provider";
 import { parseNumber, toDatabaseDate, toDisplayDate } from "@/utils/format";
@@ -23,8 +24,8 @@ type PlanItemForm = {
 const createEmptyItem = (): PlanItemForm => ({
     id: Math.random().toString(36).slice(2),
     name: "",
-    quantity: "1",
-    unit: "kom",
+    quantity: "",
+    unit: "",
 });
 
 export default function CreatePlanScreen() {
@@ -282,6 +283,21 @@ export default function CreatePlanScreen() {
                                 placeholder="Npr. Mleko"
                                 placeholderTextColor="#9CA3AF"
                                 className={inputClass}
+                            />
+                            <NameSuggestions
+                                value={item.name}
+                                onSelect={(suggestion) => {
+                                    updateItem(
+                                        item.id,
+                                        "name",
+                                        suggestion.name,
+                                    );
+                                    updateItem(
+                                        item.id,
+                                        "unit",
+                                        suggestion.unit,
+                                    );
+                                }}
                             />
 
                             <View className="mt-4 flex-row gap-3">
