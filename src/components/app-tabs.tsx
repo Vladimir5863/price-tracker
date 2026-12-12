@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { type BottomTabBarProps, Tabs } from "expo-router/js-tabs";
 import { useEffect, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TABS = {
     home: { title: "Početna", icon: "home", outline: "home-outline" },
@@ -19,6 +20,7 @@ const TABS = {
 function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     const [keyboardOpen, setKeyboardOpen] = useState(false);
     const { isDark } = useAppTheme();
+    const insets = useSafeAreaInsets();
 
     useEffect(() => {
         const show = Keyboard.addListener("keyboardDidShow", () =>
@@ -41,6 +43,7 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             style={[
                 styles.bar,
                 {
+                    bottom: insets.bottom + 16,
                     borderColor: isDark
                         ? "rgba(255,255,255,0.12)"
                         : "rgba(255,255,255,0.25)",
@@ -133,7 +136,6 @@ const styles = StyleSheet.create({
         position: "absolute",
         left: 20,
         right: 20,
-        bottom: 16,
         height: 64,
         flexDirection: "row",
         alignItems: "center",

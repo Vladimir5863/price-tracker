@@ -26,7 +26,6 @@ import {
     importPlan,
     importReceipt,
     parseTransferFile,
-    type ImportMode,
     type TransferExport,
 } from "@/database/transfer";
 import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
@@ -159,11 +158,12 @@ export default function SettingsScreen() {
         });
     }, [receipts, receiptSearch, receiptFilter]);
 
+    // Priprema datoteke i otvaranje sistemskog menija za čuvanje i deljenje.
     const shareFile = async (data: TransferExport, fileName: string) => {
         const directory = FileSystem.cacheDirectory;
 
         if (!directory) {
-            throw new Error("Direktorijum za čuvanje fajlova nije dostupan.");
+            throw new Error("Direktorijum za čuvanje datoteka nije dostupan.");
         }
 
         const fileUri = `${directory}${fileName}`;
@@ -176,12 +176,12 @@ export default function SettingsScreen() {
         const available = await Sharing.isAvailableAsync();
 
         if (!available) {
-            throw new Error("Deljenje fajlova nije dostupno na ovom uređaju.");
+            throw new Error("Deljenje datoteka nije dostupno na ovom uređaju.");
         }
 
         await Sharing.shareAsync(fileUri, {
             mimeType: "application/json",
-            dialogTitle: "Izvezi podatke",
+            dialogTitle: "Export podataka",
             UTI: "public.json",
         });
     };
@@ -196,10 +196,10 @@ export default function SettingsScreen() {
             await shareFile(data, `price-tracker-${date}.json`);
         } catch (error) {
             Alert.alert(
-                "Greška pri izvozu",
+                "Greška pri exportu",
                 error instanceof Error
                     ? error.message
-                    : "Nije moguće izvesti podatke.",
+                    : "Nije moguće exportovati podatke.",
             );
         } finally {
             setLoading(false);
@@ -215,10 +215,10 @@ export default function SettingsScreen() {
             await shareFile(data, `plan-${plan.id}.json`);
         } catch (error) {
             Alert.alert(
-                "Greška pri izvozu",
+                "Greška pri exportu",
                 error instanceof Error
                     ? error.message
-                    : "Nije moguće izvesti plan.",
+                    : "Nije moguće exportovati plan.",
             );
         } finally {
             setLoading(false);
@@ -234,32 +234,29 @@ export default function SettingsScreen() {
             await shareFile(data, `racun-${receipt.id}.json`);
         } catch (error) {
             Alert.alert(
-                "Greška pri izvozu",
+                "Greška pri exportu",
                 error instanceof Error
                     ? error.message
-                    : "Nije moguće izvesti račun.",
+                    : "Nije moguće exportovati račun.",
             );
         } finally {
             setLoading(false);
         }
     };
 
-    const performImport = async (json: string, mode?: ImportMode) => {
+    // Uvoz uvek dodaje podatke. Postojeći podaci se ne brišu.
+    const performImport = async (content: string) => {
         try {
             setLoading(true);
 
-            const file = parseTransferFile(json);
+            const file = parseTransferFile(content);
 
             if (file.type === "all") {
-                if (!mode) {
-                    throw new Error("Nije izabran način uvoza.");
-                }
-
-                const result = await importAllData(db, file, mode);
+                const result = await importAllData(db, file);
 
                 Alert.alert(
-                    "Uvoz uspešan",
-                    `Uvezeno je:
+                    "Import uspešan",
+                    `Uspešno su dodati podaci:
 
 Planova: ${result.plans}
 Stavki planova: ${result.planItems}
@@ -270,25 +267,25 @@ Stavki računa: ${result.receiptItems}`,
                 await importPlan(db, file);
 
                 Alert.alert(
-                    "Uvoz uspešan",
-                    "Plan i njegove stavke su uspešno uvezeni.",
+                    "Import uspešan",
+                    "Plan i njegove stavke su uspešno dodati.",
                 );
             } else {
                 await importReceipt(db, file);
 
                 Alert.alert(
-                    "Uvoz uspešan",
-                    "Račun i njegove stavke su uspešno uvezeni.",
+                    "Import uspešan",
+                    "Račun i njegove stavke su uspešno dodati.",
                 );
             }
 
             await loadData();
         } catch (error) {
             Alert.alert(
-                "Greška pri uvozu",
+                "Greška pri importu",
                 error instanceof Error
                     ? error.message
-                    : "Nije moguće uvesti podatke.",
+                    : "Nije moguće importovati podatke.",
             );
         } finally {
             setLoading(false);
@@ -307,61 +304,17 @@ Stavki računa: ${result.receiptItems}`,
                 return;
             }
 
-            const json = await FileSystem.readAsStringAsync(
+            const content = await FileSystem.readAsStringAsync(
                 result.assets[0].uri,
             );
 
-            const file = parseTransferFile(json);
-
-            if (file.type === "all") {
-                Alert.alert(
-                    "Uvoz svih podataka",
-                    "Da li želiš da dodaš podatke postojećim ili da zameniš sve postojeće podatke?",
-                    [
-                        {
-                            text: "Otkaži",
-                            style: "cancel",
-                        },
-                        {
-                            text: "Dodaj",
-                            onPress: () => void performImport(json, "merge"),
-                        },
-                        {
-                            text: "Zameni sve",
-                            style: "destructive",
-                            onPress: () => {
-                                Alert.alert(
-                                    "Potvrda zamene",
-                                    "Svi postojeći planovi i računi biće obrisani. Da li si siguran?",
-                                    [
-                                        {
-                                            text: "Otkaži",
-                                            style: "cancel",
-                                        },
-                                        {
-                                            text: "Zameni",
-                                            style: "destructive",
-                                            onPress: () =>
-                                                void performImport(
-                                                    json,
-                                                    "replace",
-                                                ),
-                                        },
-                                    ],
-                                );
-                            },
-                        },
-                    ],
-                );
-            } else {
-                await performImport(json);
-            }
+            await performImport(content);
         } catch (error) {
             Alert.alert(
                 "Greška",
                 error instanceof Error
                     ? error.message
-                    : "Nije moguće pročitati izabrani fajl.",
+                    : "Nije moguće pročitati izabranu datoteku.",
             );
         }
     };
@@ -441,7 +394,7 @@ Stavki računa: ${result.receiptItems}`,
             </View>
 
             <View className="h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950">
-                <Ionicons name="download-outline" size={21} color="#A78BFA" />
+                <Ionicons name="share-outline" size={21} color="#A78BFA" />
             </View>
         </Pressable>
     );
@@ -540,7 +493,7 @@ Stavki računa: ${result.receiptItems}`,
                 {/* Import / Export */}
                 <View className="mt-8">
                     <SectionTitle
-                        title="Import / Export"
+                        title="Export i import podataka"
                         subtitle="Sačuvaj podatke ili ih prenesi na drugi uređaj."
                     />
 
@@ -553,14 +506,14 @@ Stavki računa: ${result.receiptItems}`,
                             />
 
                             <Text className="ml-3 flex-1 font-semibold text-[#4C1D95] dark:text-violet-200">
-                                Izvoz i uvoz JSON fajlova
+                                Upravljanje podacima
                             </Text>
                         </View>
 
                         <Text className="mt-2 text-sm leading-5 text-violet-900 dark:text-violet-200">
-                            Možeš izvesti sve podatke ili pojedinačan plan
-                            odnosno račun. Pri uvozu kompletnog fajla možeš
-                            dodati ili zameniti postojeće podatke.
+                            Možeš sačuvati sve podatke ili pojedinačan plan
+                            odnosno račun. Pri importu se novi podaci dodaju
+                            postojećim, bez brisanja prethodnih podataka.
                         </Text>
                     </View>
 
@@ -570,13 +523,13 @@ Stavki računa: ${result.receiptItems}`,
                         className="mb-3 flex-row items-center justify-center rounded-2xl bg-violet-700 p-4"
                     >
                         <Ionicons
-                            name="download-outline"
+                            name="share-outline"
                             size={21}
                             color="white"
                         />
 
                         <Text className="ml-2 font-bold text-white">
-                            Izvezi sve podatke
+                            Export podataka
                         </Text>
                     </Pressable>
 
@@ -592,16 +545,16 @@ Stavki računa: ${result.receiptItems}`,
                         />
 
                         <Text className="ml-2 font-bold text-violet-700 dark:text-violet-300">
-                            Uvezi JSON fajl
+                            Import podataka
                         </Text>
                     </Pressable>
                 </View>
 
-                {/* Izvoz planova */}
+                {/* Export planova */}
                 <View className="mb-6">
                     <SectionTitle
-                        title="Izvoz planova"
-                        subtitle="Pretraži i filtriraj planove koje želiš da izvezeš."
+                        title="Export planova"
+                        subtitle="Pretraži i filtriraj planove koje želiš da sačuvaš ili podeliš."
                     />
 
                     <View className="mb-3 rounded-2xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
@@ -657,11 +610,11 @@ Stavki računa: ${result.receiptItems}`,
                     )}
                 </View>
 
-                {/* Izvoz računa */}
+                {/* Export računa */}
                 <View className="mb-6">
                     <SectionTitle
-                        title="Izvoz računa"
-                        subtitle="Pretraži i filtriraj račune koje želiš da izvezeš."
+                        title="Export računa"
+                        subtitle="Pretraži i filtriraj račune koje želiš da sačuvaš ili podeliš."
                     />
 
                     <View className="mb-3 rounded-2xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">

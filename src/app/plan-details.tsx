@@ -4,15 +4,14 @@ import { useCallback, useState } from "react";
 import {
     ActivityIndicator,
     Alert,
-    KeyboardAvoidingView,
     Modal,
-    Platform,
     Pressable,
     ScrollView,
     Text,
     TextInput,
     View,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
@@ -322,11 +321,7 @@ export default function PlanDetailsScreen() {
                 onRequestClose={() => setModalVisible(false)}
                 statusBarTranslucent
             >
-                <KeyboardAvoidingView
-                    className="flex-1 justify-end bg-black/40"
-                    behavior="padding"
-                    keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-                >
+                <View className="flex-1 justify-end bg-black/40">
                     <View className="max-h-[85%] rounded-t-3xl bg-[#F8F7FC] px-5 pb-8 pt-5 dark:bg-gray-900">
                         <View className="mb-5 flex-row items-center justify-between">
                             <Text className="text-xl font-bold text-gray-900 dark:text-white">
@@ -344,7 +339,8 @@ export default function PlanDetailsScreen() {
                             </Pressable>
                         </View>
 
-                        <ScrollView
+                        <KeyboardAwareScrollView
+                            bottomOffset={30}
                             keyboardShouldPersistTaps="handled"
                             showsVerticalScrollIndicator={false}
                         >
@@ -354,10 +350,7 @@ export default function PlanDetailsScreen() {
                             <TextInput
                                 value={form.name}
                                 onChangeText={(name) =>
-                                    setForm((current) => ({
-                                        ...current,
-                                        name,
-                                    }))
+                                    setForm((current) => ({ ...current, name }))
                                 }
                                 placeholder="Npr. Mleko"
                                 placeholderTextColor="#9CA3AF"
@@ -387,10 +380,7 @@ export default function PlanDetailsScreen() {
                             <TextInput
                                 value={form.unit}
                                 onChangeText={(unit) =>
-                                    setForm((current) => ({
-                                        ...current,
-                                        unit,
-                                    }))
+                                    setForm((current) => ({ ...current, unit }))
                                 }
                                 placeholder="kom, kg, l..."
                                 placeholderTextColor="#9CA3AF"
@@ -424,9 +414,9 @@ export default function PlanDetailsScreen() {
                                     </Text>
                                 </Pressable>
                             )}
-                        </ScrollView>
+                        </KeyboardAwareScrollView>
                     </View>
-                </KeyboardAvoidingView>
+                </View>
             </Modal>
         </SafeAreaView>
     );

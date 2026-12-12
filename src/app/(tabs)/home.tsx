@@ -29,6 +29,7 @@ type HomeStatistics = {
 function parseReceiptDate(value: string): Date | null {
     if (!value) return null;
 
+    // YYYY-MM-DD
     const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
 
     if (isoMatch) {
@@ -39,7 +40,8 @@ function parseReceiptDate(value: string): Date | null {
         );
     }
 
-    const localMatch = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+    // DD.MM.YYYY ili DD/MM/YYYY
+    const localMatch = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
 
     if (localMatch) {
         return new Date(

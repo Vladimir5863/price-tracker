@@ -66,8 +66,6 @@ export type ReceiptExport = {
 
 export type TransferExport = AllDataExport | PlanExport | ReceiptExport;
 
-export type ImportMode = "merge" | "replace";
-
 export type ImportResult = {
     plans: number;
     planItems: number;
@@ -86,7 +84,7 @@ function createEmptyResult(): ImportResult {
 
 function validateTransfer(value: unknown): asserts value is TransferExport {
     if (!value || typeof value !== "object") {
-        throw new Error("JSON fajl nije ispravan.");
+        throw new Error("Datoteka nije ispravna.");
     }
 
     const file = value as Record<string, unknown>;
@@ -98,7 +96,7 @@ function validateTransfer(value: unknown): asserts value is TransferExport {
         !file.data ||
         typeof file.data !== "object"
     ) {
-        throw new Error("Nepoznat ili neispravan format fajla.");
+        throw new Error("Nepoznat ili neispravan format datoteke.");
     }
 
     const data = file.data as Record<string, unknown>;
@@ -108,7 +106,7 @@ function validateTransfer(value: unknown): asserts value is TransferExport {
             !Array.isArray(data.shopping_plans) ||
             !Array.isArray(data.receipts)
         ) {
-            throw new Error("JSON fajl ne sadrži sve potrebne podatke.");
+            throw new Error("Datoteka ne sadrži sve potrebne podatke.");
         }
     }
 
@@ -133,13 +131,13 @@ function validateTransfer(value: unknown): asserts value is TransferExport {
     }
 }
 
-export function parseTransferFile(json: string): TransferExport {
+export function parseTransferFile(content: string): TransferExport {
     let parsed: unknown;
 
     try {
-        parsed = JSON.parse(json);
+        parsed = JSON.parse(content);
     } catch {
-        throw new Error("Fajl ne sadrži ispravan JSON.");
+        throw new Error("Datoteka nije ispravna.");
     }
 
     validateTransfer(parsed);
@@ -369,36 +367,27 @@ export async function exportReceipt(
     };
 }
 
+// Import svih podataka - isključivo dodavanje novih zapisa.
 export async function importAllData(
     db: SQLiteDatabase,
     file: AllDataExport,
-    mode: ImportMode,
 ): Promise<ImportResult> {
     validateTransfer(file);
 
     if (file.type !== "all") {
-        throw new Error("Ovaj fajl ne sadrži kompletan izvoz podataka.");
+        throw new Error("Datoteka ne sadrži kompletan izvoz podataka.");
     }
 
     const result = createEmptyResult();
 
     await db.withTransactionAsync(async () => {
-        if (mode === "replace") {
-            await db.execAsync(`
-                DELETE FROM receipt_items;
-                DELETE FROM receipts;
-                DELETE FROM shopping_plan_items;
-                DELETE FROM shopping_plans;
-            `);
-        }
-
         const importedPlans: {
             name: string;
             plan_date: string;
             id: number;
         }[] = [];
 
-        // Import plans and their items.
+        // Dodavanje planova i njihovih stavki.
         for (const plan of file.data.shopping_plans) {
             const insert = await db.runAsync(
                 `
@@ -433,7 +422,7 @@ export async function importAllData(
             }
         }
 
-        // Import receipts and their items.
+        // Dodavanje računa i njihovih stavki.
         for (const receipt of file.data.receipts) {
             let shoppingPlanId: number | null = null;
 
@@ -518,6 +507,7 @@ export async function importAllData(
     return result;
 }
 
+// Import pojedinačnog plana - uvek kreira novi plan.
 export async function importPlan(
     db: SQLiteDatabase,
     file: PlanExport,
@@ -525,7 +515,7 @@ export async function importPlan(
     validateTransfer(file);
 
     if (file.type !== "plan") {
-        throw new Error("Izabrani fajl ne sadrži plan.");
+        throw new Error("Izabrana datoteka ne sadrži plan.");
     }
 
     let newPlanId = 0;
@@ -559,6 +549,7 @@ export async function importPlan(
     return newPlanId;
 }
 
+// Import pojedinačnog računa - uvek kreira novi račun.
 export async function importReceipt(
     db: SQLiteDatabase,
     file: ReceiptExport,
@@ -566,7 +557,7 @@ export async function importReceipt(
     validateTransfer(file);
 
     if (file.type !== "receipt") {
-        throw new Error("Izabrani fajl ne sadrži račun.");
+        throw new Error("Izabrana datoteka ne sadrži račun.");
     }
 
     let newReceiptId = 0;
@@ -585,7 +576,6 @@ export async function importReceipt(
                 [file.data.linked_plan.name, file.data.linked_plan.plan_date],
             );
 
-            // Link only when there is exactly one matching plan.
             if (matchingPlans.length === 1) {
                 shoppingPlanId = matchingPlans[0].id;
             }
