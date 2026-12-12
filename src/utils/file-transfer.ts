@@ -74,7 +74,7 @@ export const importFromFile = async (
     db: SQLiteDatabase,
 ): Promise<ImportResult | null> => {
     const result = await DocumentPicker.getDocumentAsync({
-        type: ["application/json", "text/json"],
+        type: "*/*",
         copyToCacheDirectory: true,
         multiple: false,
     });

@@ -1,4 +1,7 @@
+import { ExportRow } from "@/components/export-row";
 import { FilterChip } from "@/components/filter-chip";
+import { SearchInput } from "@/components/search-input";
+import { SectionTitle } from "@/components/section-title";
 import { getPlans, type ShoppingPlan } from "@/database/plans";
 import { getReceipts, type Receipt } from "@/database/receipts";
 import { useAppTheme, type ThemeMode } from "@/theme/theme-provider";
@@ -19,7 +22,6 @@ import {
     Pressable,
     ScrollView,
     Text,
-    TextInput,
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -195,86 +197,6 @@ export default function SettingsScreen() {
             setLoading(false);
         }
     };
-
-    const SectionTitle = ({
-        title,
-        subtitle,
-    }: {
-        title: string;
-        subtitle?: string;
-    }) => (
-        <View className="mb-3">
-            <Text className="text-lg font-bold text-[#241B35] dark:text-gray-100">
-                {title}
-            </Text>
-
-            {subtitle ? (
-                <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {subtitle}
-                </Text>
-            ) : null}
-        </View>
-    );
-
-    const SearchInput = ({
-        value,
-        onChangeText,
-        placeholder,
-    }: {
-        value: string;
-        onChangeText: (value: string) => void;
-        placeholder: string;
-    }) => (
-        <View className="mb-3 flex-row items-center rounded-xl border border-gray-200 bg-white px-3 dark:border-gray-700 dark:bg-gray-800">
-            <Ionicons name="search-outline" size={19} color="#9CA3AF" />
-
-            <TextInput
-                value={value}
-                onChangeText={onChangeText}
-                placeholder={placeholder}
-                placeholderTextColor="#9CA3AF"
-                className="min-h-12 flex-1 px-3 text-sm text-gray-900 dark:text-gray-100"
-                autoCapitalize="none"
-                returnKeyType="search"
-            />
-
-            {value.length > 0 && (
-                <Pressable onPress={() => onChangeText("")} hitSlop={10}>
-                    <Ionicons name="close-circle" size={19} color="#9CA3AF" />
-                </Pressable>
-            )}
-        </View>
-    );
-
-    const ExportRow = ({
-        title,
-        subtitle,
-        onPress,
-    }: {
-        title: string;
-        subtitle: string;
-        onPress: () => void;
-    }) => (
-        <Pressable
-            onPress={onPress}
-            disabled={loading}
-            className="mb-2 flex-row items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
-        >
-            <View className="mr-3 flex-1">
-                <Text className="font-semibold text-[#241B35] dark:text-gray-100">
-                    {title}
-                </Text>
-
-                <Text className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    {subtitle}
-                </Text>
-            </View>
-
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950">
-                <Ionicons name="share-outline" size={21} color="#A78BFA" />
-            </View>
-        </Pressable>
-    );
 
     return (
         <SafeAreaView
@@ -479,6 +401,7 @@ export default function SettingsScreen() {
                         filteredPlans.map((plan) => (
                             <ExportRow
                                 key={plan.id}
+                                disabled={loading}
                                 title={plan.name}
                                 subtitle={`${formatDate(plan.plan_date)} · ${plan.item_count} stavki · ${plan.is_active ? "Aktivan" : "Neaktivan"}`}
                                 onPress={() => handleExportPlan(plan)}
@@ -539,6 +462,7 @@ export default function SettingsScreen() {
                         filteredReceipts.map((receipt) => (
                             <ExportRow
                                 key={receipt.id}
+                                disabled={loading}
                                 title={receipt.store_name}
                                 subtitle={`${formatDate(receipt.receipt_date)} · ${formatPrice(receipt.total)} RSD · ${receipt.is_paid ? "Plaćen" : "Neplaćen"}`}
                                 onPress={() => handleExportReceipt(receipt)}
