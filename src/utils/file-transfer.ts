@@ -15,6 +15,7 @@ import * as Sharing from "expo-sharing";
 
 import type { ShoppingPlan } from "@/database/plans";
 import type { Receipt } from "@/database/receipts";
+import { File } from "expo-file-system";
 import type { SQLiteDatabase } from "expo-sqlite";
 
 const shareFile = async (data: TransferExport, fileName: string) => {
@@ -75,7 +76,8 @@ export const importFromFile = async (
 ): Promise<ImportResult | null> => {
     const result = await DocumentPicker.getDocumentAsync({
         type: "*/*",
-        copyToCacheDirectory: true,
+        // copyToCacheDirectory: true,
+        copyToCacheDirectory: false,
         multiple: false,
     });
 
@@ -83,9 +85,7 @@ export const importFromFile = async (
         return null;
     }
 
-    const content = await FileSystem.readAsStringAsync(result.assets[0].uri, {
-        encoding: FileSystem.EncodingType.UTF8,
-    });
+    const content = await new File(result.assets[0].uri).text();
 
     const transfer = parseTransferFile(content);
 

@@ -1,3 +1,4 @@
+import { normalizeDate } from "@/utils/format";
 import type { SQLiteDatabase } from "expo-sqlite";
 
 type ShoppingPlanExport = {
@@ -472,7 +473,7 @@ export async function importAllData(
                 [
                     shoppingPlanId,
                     receipt.store_name,
-                    receipt.receipt_date,
+                    normalizeDate(receipt.receipt_date),
                     receipt.note,
                     receipt.is_paid,
                     receipt.created_at,

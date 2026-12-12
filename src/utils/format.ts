@@ -31,7 +31,7 @@ export function parseReceiptDate(value: string): Date | null {
     }
 
     // DD.MM.YYYY ili DD/MM/YYYY
-    const localMatch = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+    const localMatch = value.match(/^(\d{1,2})[./]\s*(\d{1,2})[./]\s*(\d{4})\.?$/);
 
     if (localMatch) {
         return new Date(
@@ -47,4 +47,9 @@ export function parseReceiptDate(value: string): Date | null {
 export function formatDate(value: string) {
     const date = parseReceiptDate(value);
     return date ? toDisplayDate(date) : value;
+}
+
+export function normalizeDate(value: string) {
+    const date = parseReceiptDate(value);
+    return date ? toDatabaseDate(date) : value;
 }
