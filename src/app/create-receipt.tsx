@@ -102,8 +102,6 @@ export default function CreateReceiptScreen() {
         return sum + quantity * price;
     }, 0);
 
-    const closeAlert = () => setAlert(null);
-
     const handleAlertConfirm = () => {
         const callback = alert?.onConfirm;
         setAlert(null);
@@ -459,7 +457,7 @@ export default function CreateReceiptScreen() {
                 message={alert?.message ?? ""}
                 variant={alert?.variant}
                 onPrimary={handleAlertConfirm}
-                onClose={closeAlert}
+                onClose={handleAlertConfirm}
             />
         </SafeAreaView>
     );

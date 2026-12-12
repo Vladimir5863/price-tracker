@@ -230,10 +230,7 @@ export default function HomeScreen() {
 
     const periodLabel =
         period === "month"
-            ? selectedDate.toLocaleDateString("sr-RS", {
-                  month: "long",
-                  year: "numeric",
-              })
+            ? `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`
             : selectedDate.getFullYear().toString();
 
     useFocusEffect(

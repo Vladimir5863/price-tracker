@@ -1,3 +1,4 @@
+import * as SplashScreen from "expo-splash-screen";
 import { useSQLiteContext } from "expo-sqlite";
 import { useColorScheme as useNativeWindColorScheme } from "nativewind";
 import {
@@ -8,8 +9,9 @@ import {
     useState,
     type ReactNode,
 } from "react";
-
 export type ThemeMode = "light" | "dark" | "system";
+
+void SplashScreen.preventAutoHideAsync();
 
 type ThemeContextType = {
     theme: ThemeMode;
@@ -95,6 +97,10 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
 
     const isDark =
         theme === "dark" || (theme === "system" && colorScheme === "dark");
+
+    useEffect(() => {
+        if (initialized) void SplashScreen.hideAsync();
+    }, [initialized]);
 
     if (!initialized) {
         return null;

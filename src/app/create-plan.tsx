@@ -88,8 +88,6 @@ export default function CreatePlanScreen() {
         }
     };
 
-    const closeAlert = () => setAlert(null);
-
     const handleAlertConfirm = () => {
         const callback = alert?.onConfirm;
         setAlert(null);
@@ -378,7 +376,7 @@ export default function CreatePlanScreen() {
                 message={alert?.message ?? ""}
                 variant={alert?.variant}
                 onPrimary={handleAlertConfirm}
-                onClose={closeAlert}
+                onClose={handleAlertConfirm}
             />
         </SafeAreaView>
     );
