@@ -1,4 +1,4 @@
-import { formatPrice, formatDate } from "@/utils/format";
+import { formatDate, formatPrice } from "@/utils/format";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
@@ -335,8 +335,8 @@ export default function ReceiptDetailsScreen() {
                 onRequestClose={() => setModalVisible(false)}
                 statusBarTranslucent
             >
-                <View className="flex-1 justify-end bg-black/40">
-                    <View className="max-h-[85%] rounded-t-3xl bg-[#F8F7FC] px-5 pb-8 pt-5 dark:bg-gray-900">
+                <View className="flex-1 bg-black/40 pt-12">
+                    <View className="flex-1 rounded-t-3xl bg-[#F8F7FC] px-5 pt-5 dark:bg-gray-900">
                         <View className="mb-5 flex-row items-center justify-between">
                             <Text className="text-xl font-bold text-gray-900 dark:text-white">
                                 {editingItem
@@ -354,6 +354,8 @@ export default function ReceiptDetailsScreen() {
                         </View>
 
                         <KeyboardAwareScrollView
+                            style={{ flex: 1 }}
+                            contentContainerStyle={{ paddingBottom: 32 }}
                             bottomOffset={30}
                             keyboardShouldPersistTaps="handled"
                             showsVerticalScrollIndicator={false}
